@@ -21,7 +21,9 @@ Model: gemini-3.5-flash-lite (backup models may answer when busy)
 | Average tool calls | 4.56 |
 | Average latency | 12.81 s |
 | Tokens in / out | 256664 / 3672 |
-| Cost | not calculated (set PRICE_IN and PRICE_OUT) |
+| 
+| Cost | about $0.086 (estimate at Gemini 3.5 Flash-Lite paid rates, $0.30 input / $2.50 output per 1M tokens) |
+
 
 Success is checked automatically: a reply with no error, no constraint violation, and a question where clarification is expected. It does not judge the quality of the answer.
 
