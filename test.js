@@ -1,0 +1,16 @@
+import assert from 'node:assert';
+import os from 'node:os';
+process.env.NODE_ENV = 'test'; process.env.DATA_DIR = 'test-data'; process.env.DB_FILE = os.tmpdir() + '/twiggy-test-' + Date.now() + '.json';
+const { app, run, createUser } = await import('./server.js');
+const t = createUser({ diet: 'veg', allergens: ['peanut'], city: 'X', budget: 500 });
+assert.throws(() => run(t,'add_to_cart',{ dish_id: '2', qty: 1 }), /allergen/);
+assert.throws(() => run(t,'place_order',{ confirmation_id: 'fake' }), /Invalid/);
+run(t,'add_to_cart',{ dish_id: '1', qty: 11 });
+const p = run(t,'preview_order');
+assert.throws(() => run(t,'place_order',{ confirmation_id: p.confirmation_id }), /2000/);
+assert.equal(run(t,'place_order',{ confirmation_id: p.confirmation_id, confirm_high_value: true }).status, 'PLACED');
+const s = app.listen(0), url = `http://localhost:${s.address().port}/mcp`;
+const r = await fetch(url, { method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });
+assert.match(await r.text(), /cancel_order/);
+assert.equal((await fetch(url, { method: 'POST' })).status, 401);
+s.close(); console.log('ALL TESTS PASSED');

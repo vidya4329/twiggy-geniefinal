@@ -1,0 +1,1 @@
+[{"id":"1","restaurant_id":"r","name":"A","price":200,"veg":true,"allergens":[]},{"id":"2","restaurant_id":"r","name":"B","price":100,"veg":true,"allergens":["peanuts"]}]
