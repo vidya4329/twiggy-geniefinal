@@ -33,7 +33,7 @@ export function genie(app, db, run) {
       const decl = (await mcp.listTools()).tools.map(t => ({ name: t.name, description: t.description, parametersJsonSchema: t.inputSchema }));
       history.push({ role: 'user', parts: [{ text }] });
       for (let step = 0; step < 8; step++) {
-       const r = await askGemini(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-flash-latest'}:generateContent`, {
+        const r = await askGemini(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-flash-latest'}:generateContent`, {
           method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: history, tools: [{ functionDeclarations: decl }] }) });
         const data = await r.json();
@@ -65,9 +65,10 @@ export function genie(app, db, run) {
     finally { await mcp.close(); res.end(); }
   });
 }
+
 async function askGemini(url, options) {
   let r;
-  for (const model of [null, 'gemini-3.6-flash', 'gemini-3.5-flash']) {
+  for (const model of [null, 'gemini-3.1-flash-lite', 'gemini-3.1-flash-lite-preview']) {
     r = await fetch(model ? url.replace(/models\/[^:]+/, 'models/' + model) : url, options);
     if (![404, 429, 500, 503].includes(r.status)) break;
     await new Promise(done => setTimeout(done, 2000));
